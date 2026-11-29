@@ -35,9 +35,7 @@ export const nav = [
       { label: 'Education', to: '/products#cellular-voice' },
       { label: 'Government & Smart City', to: '/products#5g-connectivity' },
       { label: 'Critical Facilities', to: '/products#rcvx3' },
-      { label: 'Remote & Off-Grid Sites', to: '/products#power-outdoor' },
-      { label: 'Case studies', to: '/#proof' },
-    ],
+      { label: 'Remote & Off-Grid Sites', to: '/products#power-outdoor' },    ],
   },
   {
     label: 'Managed Services',
@@ -54,9 +52,26 @@ export const nav = [
   },
 ]
 
-// Order matters: it is the bento-grid order (big card, two on the right, three along the bottom).
-// Images are 16:9 renders (optimised copies live in /public/img); the cards are ~16:9 too, so they fill edge to edge.
-// Product tiles, in grid order (3 x 2). Swap `img` for your own product photos any time.
+
+// Home hero background: a mosaic of products and deployments behind the hero text, in reading order
+// (4 columns x 3 rows on desktop). Tile-sized copies live in /public/img/hero-grid. `pos` = CSS object-position.
+export const heroTiles = [
+  { img: '/img/hero-grid/router.jpg', alt: 'tickiot 5G router' },
+  { img: '/img/hero-grid/transportation.jpg', alt: 'Fleet vans', pos: '64% center' },
+  { img: '/img/hero-grid/phone.jpg', alt: 'tickiot cellular desk phone' },
+  { img: '/img/hero-grid/public-safety.jpg', alt: 'Emergency call box in a park', pos: '42% center' },
+  { img: '/img/hero-grid/emergency-phone.jpg', alt: 'tickiot emergency phone' },
+  { img: '/img/hero-grid/education.jpg', alt: 'Classroom' },
+  { img: '/img/hero-grid/antenna.jpg', alt: 'tickiot multi-band antenna' },
+  { img: '/img/hero-grid/smart-city.jpg', alt: 'Smart city street' },
+  { img: '/img/hero-grid/solar.jpg', alt: 'tickiot solar power system' },
+  { img: '/img/hero-grid/critical-facilities.jpg', alt: 'Equipment racks', pos: '30% center' },
+  { img: '/img/hero-grid/installation.jpg', alt: 'Field installation' },
+  { img: '/img/hero-grid/operations.jpg', alt: 'Network operations center' },
+]
+
+// "Explore Our Products" (home): cards in an asymmetric grid. Order matters: the layout is worked out from the
+// number of cards (rows of one wide + one narrow card, alternating with rows of three), so any count fits.
 export const categories = [
   { name: '5G Routers & Modems', text: 'Primary, backup, and vehicle connectivity', img: '/productImages/tickiot-router-light.png', to: '/products#5g-connectivity' },
   { name: 'Cellular Desk Phones', text: 'Business calling for desks and mobile teams', img: '/productImages/tickiot-phone-light.png', to: '/products#desk-phones' },
@@ -64,16 +79,10 @@ export const categories = [
   { name: 'Emergency Phones & Call Boxes', text: 'Communications for campuses and public spaces', img: '/productImages/tickiot-emergency-phone-light.png', to: '/products#public-safety' },
   { name: 'Solar & Backup Power', text: 'Power for remote and outdoor equipment', img: '/productImages/tickiot-solar-light.png', to: '/products#power-outdoor' },
   { name: 'Antennas & Accessories', text: 'Complete your installation with the right kit', img: '/productImages/tickiot-antenna-light.png', to: '/products#antennas' },
+  // PLACEHOLDER image: a stock network-operations-center photo. Replace with a PhoneMDM screenshot when available.
+  { name: 'PhoneMDM Software', text: 'Cloud management for every device you deploy', img: '/img/managed-services.jpg', to: '/products#phonemdm' },
 ]
 
-// Home hero background: crossfading product images (light, product on the right) behind the static hero text.
-export const heroSlides = [
-  { img: '/productCourosol/tickiot-carousel-light-01-router.webp', alt: 'tickIoT 5G router' },
-  { img: '/productCourosol/tickiot-carousel-light-02-phone.webp', alt: 'tickIoT cellular desk phone' },
-  { img: '/productCourosol/tickiot-carousel-light-03-emergency-phone.webp', alt: 'tickIoT emergency call box' },
-  { img: '/productCourosol/tickiot-carousel-light-05-antenna.webp', alt: 'tickIoT multi-band antenna' },
-  { img: '/productCourosol/tickiot-carousel-light-04-solar.webp', alt: 'tickIoT solar power system' },
-]
 
 // Products page: category order drives the page's section order and the filter tabs.
 export const productCategories = [
@@ -302,7 +311,7 @@ export const customerLogos = [
   { name: 'Police Department', img: '/customer/police-department-badge.png' },
 ]
 
-// "Our Technology Partners" strip (home, below Proven in the Field). `h` is the logo's height in px, set per
+// "Our Technology Partners" strip (home, below Why tickiot). `h` is the logo's height in px, set per
 // logo so they look equally weighted (the Cloudflare and MediaTek files have empty space built in, so they're taller).
 export const partnerLogos = [
   { name: 'T-Mobile', img: '/partner/tmobile.png', h: 40 },
@@ -314,22 +323,18 @@ export const partnerLogos = [
   { name: 'Reinvent', img: '/partner/reinvent.png', h: 30 },
 ]
 
-// "One Partner. Complete Technology Solutions." strip under the hero (icons are 24x24 stroke paths)
-export const steps = [
-  { title: 'Design', img: '/heroicons/lightbulb.png', icon: 'M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z' },
-  { title: 'Manufacture', img: '/heroicons/chip.png', icon: 'M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4' },
-  { title: 'Integrate', img: '/heroicons/integration.png', icon: 'M12 4a2 2 0 100 .01M5 19a2 2 0 100 .01M19 19a2 2 0 100 .01M12 6v5M12 11l-6 6M12 11l6 6' },
-  { title: 'Deploy', img: '/heroicons/rocket.png', icon: 'M14.7 6.3a4 4 0 00-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 005.1-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z' },
-  { title: 'Monitor', img: '/heroicons/monitor.png', icon: 'M3 5h18v11H3zM8 20h8M12 16v4' },
-  { title: 'Support', img: '/heroicons/customer-support.png', icon: 'M4 14v-2a8 8 0 0116 0v2M4 14h3v5H5a1 1 0 01-1-1zM20 14h-3v5h2a1 1 0 001-1zM17 19c0 1.5-2 2-5 2' },
-]
-
-// Complete Technology Solutions & Services: 2x2 cards. Add `img: '/img/...'` to a card to show a photo instead of the icon.
-export const services = [
-  { title: 'Hardware Design & Manufacturing', img: '/img/hardware-design.jpg', text: 'Custom engineering, OEM/ODM manufacturing, and product development for advanced cellular and IoT applications.', link: 'Explore Hardware Services', icon: steps[1].icon },
-  { title: 'Systems Integration & Solutions', img: '/img/systems-integration.jpg', text: 'Integrated 5G, IoT, VoIP, security, and cloud solutions engineered for reliable operations.', link: 'Explore Solutions', icon: steps[2].icon },
-  { title: 'Installation & Deployment', img: '/img/installation-deployment.jpg', text: 'Professional installation, staging, commissioning, and coordinated deployment for projects of any scale.', link: 'Explore Deployment Services', icon: steps[3].icon },
-  { title: 'Managed Services & Support', img: '/img/managed-services.jpg', text: 'Centralized monitoring, remote device management, connectivity services, and SLA-based support.', link: 'Explore Managed Services', icon: steps[4].icon },
+// Solutions section (home): the lifecycle stages, shown as hexagons in a circle, clockwise from the top.
+// Names and order come from the former "One Partner. Complete Technology Solutions." strip.
+// Each `text` is a one-line summary drawn from the four service descriptions (Hardware Design & Manufacturing covers
+// Design + Manufacture; Managed Services & Support covers Monitor + Support). Shown in the ring's centre on hover.
+export const solutionsIntro = 'Six stages. One partner.'
+export const solutionStages = [
+  { name: 'Design', text: 'Custom engineering for cellular and IoT products' },
+  { name: 'Manufacture', text: 'OEM/ODM manufacturing, from prototype to volume' },
+  { name: 'Integrate', text: '5G, IoT, VoIP, security and cloud, working as one' },
+  { name: 'Deploy', text: 'Staging, installation and commissioning at any scale' },
+  { name: 'Monitor', text: 'Centralized monitoring and remote device management' },
+  { name: 'Support', text: 'Connectivity services and SLA-based support' },
 ]
 
 // Outline icons (24x24 stroke paths) shared by the home sections below.
@@ -342,64 +347,33 @@ const icons = {
   solar: 'M4 11h16l-2 6H6zM9.3 11L8.7 17M14.7 11l.6 6M5 14h14M12 17v4M8 21h8M12 3v3M6 5l1.5 1.5M18 5l-1.5 1.5',
   router: 'M3 14h18v6H3zM7 17h.01M10 17h.01M17 14V9M14.5 6.5a3.5 3.5 0 015 0M12.8 4.6a6 6 0 018.4 0',
   factory: 'M3 21V10l5 3v-3l5 3v-3l5 3V4h3v17zM3 21h18M7 17h2M11 17h2M15 17h2',
-  handshake: 'M3 11l4-4 3 1 2-2 3 1 6 5M3 11l3 3M21 12l-3 3M8 12l2.5 2.5a1.5 1.5 0 002.1 0L17 10M11 17l1 1M14 16l1 1',
   badge: 'M12 3l2.2 1.6 2.7-.2.9 2.6 2.2 1.6-.9 2.6.9 2.6-2.2 1.6-.9 2.6-2.7-.2L12 21l-2.2-1.6-2.7.2-.9-2.6L4 15.4l.9-2.6L4 10.2l2.2-1.6.9-2.6 2.7.2zM9 12l2 2 4-4',
-  monitor: 'M3 5h18v11H3zM8 20h8M12 16v4M6 11h3l1.5-3 2 6 1.5-3H18',
+  lifecycle: 'M4 12a8 8 0 0113.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 01-13.7 5.6L4 15.5M4 20v-4.5h4.5',
+  globe: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9M12 3c-2.5 2.5-3.8 5.5-3.8 9s1.3 6.5 3.8 9',
+  headset: 'M4 14v-2a8 8 0 0116 0v2M4 14h3v5H5a1 1 0 01-1-1zM20 14h-3v5h2a1 1 0 001-1zM17 19c0 1.5-2 2-5 2',
 }
 
-// Solutions by Industry (home): 3 x 2 photo cards, each linking to the matching products.
-// Add `img: '/img/...'` with a real installation photo (no QikCell branding); until then the card shows its icon.
+// Solutions by Industry (home): expanding panels; the open one shows `img`, the title and the description.
+// `pos` (CSS object-position) keeps each photo's subject in view in the narrow panels. Remote & Off-Grid still uses
+// a product render until an installation photo is available.
 export const industries = [
-  { key: 'Transportation & Fleet', icon: icons.transport, link: 'Explore Transportation', to: '/products#5g-connectivity', text: '5G vehicle routers and multi-band antennas keep paratransit and fleet vehicles connected on every route.' },
-  { key: 'Public Safety', icon: icons.shield, link: 'Explore Public Safety', to: '/products#public-safety', text: 'Emergency phones, call boxes and E911-ready cellular voice for parks, campuses and public spaces.' },
-  { key: 'Education', icon: icons.education, link: 'Explore Education', to: '/products#cellular-voice', text: 'Classroom phone service, campus connectivity and central device management for schools and colleges.' },
-  { key: 'Government & Smart City', icon: icons.city, link: 'Explore Government', to: '/products#5g-connectivity', text: '5G retrofits that bring parking meters, kiosks and municipal equipment online.' },
-  { key: 'Critical Facilities', icon: icons.phone, link: 'Explore POTS Replacement', to: '/products#rcvx3', text: 'POTS replacement for alarm panels, elevators and backup lines as copper service is retired.' },
-  { key: 'Remote & Off-Grid Sites', icon: icons.solar, link: 'Explore Remote Sites', to: '/products#power-outdoor', text: "Solar-powered cellular connectivity and backup power where utility power and wired lines don't reach." },
+  { key: 'Transportation & Fleet', icon: icons.transport, img: '/img/industries/transportation.jpg', pos: '64% center', link: 'Explore Transportation', to: '/products#5g-connectivity', text: '5G vehicle routers and multi-band antennas keep paratransit and fleet vehicles connected on every route.' },
+  { key: 'Public Safety', icon: icons.shield, img: '/img/industries/public-safety.jpg', pos: '42% center', link: 'Explore Public Safety', to: '/products#public-safety', text: 'Emergency phones, call boxes and E911-ready cellular voice for parks, campuses and public spaces.' },
+  { key: 'Education', icon: icons.education, img: '/img/industries/education.jpg', pos: '50% center', link: 'Explore Education', to: '/products#cellular-voice', text: 'Classroom phone service, campus connectivity and central device management for schools and colleges.' },
+  { key: 'Government & Smart City', icon: icons.city, img: '/img/industries/smart-city.jpg', pos: '50% center', link: 'Explore Government', to: '/products#5g-connectivity', text: '5G retrofits that bring parking meters, kiosks and municipal equipment online.' },
+  { key: 'Critical Facilities', icon: icons.phone, img: '/img/industries/critical-facilities.jpg', pos: '30% center', link: 'Explore POTS Replacement', to: '/products#rcvx3', text: 'POTS replacement for alarm panels, elevators and backup lines as copper service is retired.' },
+  { key: 'Remote & Off-Grid Sites', icon: icons.solar, img: '/productImages/tickiot-solar-light.png', link: 'Explore Remote Sites', to: '/products#power-outdoor', text: "Solar-powered cellular connectivity and backup power where utility power and wired lines don't reach." },
 ]
 
-// Why tickIoT (home): 3 x 2 icon grid, no cards.
+// Why tickiot (home). tickiot Inc. is a U.S.-based company founded in 2020, with 6+ years of carrier partnership experience.
+export const whyIntro = 'A U.S.-based company founded in 2020, with 6+ years of carrier partnership experience.'
 export const whyItems = [
-  { title: '20+ years in wireless', icon: icons.router, text: 'Two decades of cellular, 5G and IoT engineering behind every product we ship.' },
-  { title: 'We build our own hardware', icon: icons.factory, text: 'Routers, desk phones, emergency phones and antennas, designed and manufactured by tickIoT.' },
-  { title: 'One partner, end to end', icon: icons.handshake, text: 'Design, integration, installation and managed services from a single team and a single contract.' },
-  // From the certification badges in the product catalog (PTCRB, T-Mobile Network Certified, T-Priority). Confirm before publishing.
-  { title: 'Carrier-certified', icon: icons.badge, text: 'PTCRB-certified hardware, certified on the T-Mobile network, with T-Priority for first responders.' },
-  { title: 'Managed after go-live', icon: icons.monitor, text: 'PhoneMDM remote device management, network monitoring and SLA-based support.' },
-  { title: 'Secure by design', icon: icons.shield, text: 'Hardware, software and cloud built together, with security at every layer.' },
-]
-
-// Proven in the Field (home). Verified numbers only: a stat without a `value` is left out.
-export const proofStats = [
-  { value: null, label: 'devices deployed' },
-  { value: '20+', label: 'years in wireless' },
-  { value: String(customerLogos.length), label: 'agencies and campuses served' }, // organizations in the "Brought internet to" strip
-  { value: null, label: 'network uptime' },
-]
-
-// Featured deployments. Titles stay generic until each customer approves being named.
-// When ready, add `img` (project photo showing tickIoT branding, not QikCell) and `caseStudy` (its page URL).
-export const projects = [
-  {
-    tag: 'Transportation', title: 'County paratransit fleet', icon: icons.transport,
-    text: 'RC500 5G routers with 9-in-1 mag-mount antennas keep ridership services on time across the county.',
-    products: [{ label: 'RC500', to: '/products/rc500' }, { label: '9-in-1 antennas', to: '/products#qc-antennas' }],
-  },
-  {
-    tag: 'Public Safety', title: 'City parks', icon: icons.shield,
-    text: 'Solar-powered EVx3 emergency phones with E911 service, installed without new power or phone lines.',
-    products: [{ label: 'Emergency phones', to: '/products#public-safety' }, { label: 'Solar power', to: '/products#solar-terminal' }],
-  },
-  {
-    tag: 'Smart City', title: 'Parking meter retrofit', icon: icons.city,
-    text: 'RC500 5G retrofit brings existing parking meters online without replacing them.',
-    products: [{ label: 'RC500', to: '/products/rc500' }],
-  },
-  {
-    tag: 'Education', title: 'Community college campus', icon: icons.education,
-    text: 'TK920 desk phones and RC500 routers deliver classroom phone service and connectivity.',
-    products: [{ label: 'TK920', to: '/products#desk-phones' }, { label: 'RC500', to: '/products/rc500' }],
-  },
+  { title: 'Multi-Carrier Expertise', icon: icons.router, text: '6+ years of carrier partnership experience, with multiple products certified by T-Mobile, AT&T and Verizon, including experience with priority and public-safety connectivity.' },
+  { title: 'End-to-End Product Development', icon: icons.lifecycle, text: 'From concept and engineering to certification, manufacturing, deployment and support, we can manage the complete product lifecycle.' },
+  { title: 'Agile Global Engineering', icon: icons.globe, text: 'Our global engineering and manufacturing team enables fast development cycles, competitive costs and flexible production, from prototype to volume deployment.' },
+  { title: 'Proven Real-World Deployment', icon: icons.badge, text: 'Technology deployed with public safety, government, transportation, education and enterprise organizations in mission-critical environments.' },
+  { title: '24x7 Long-Term Technical Support', icon: icons.headset, text: 'Ongoing support, firmware and software updates, troubleshooting and lifecycle management beyond the initial sale.' },
+  { title: 'Purpose-Built Hardware and Solutions', icon: icons.factory, text: 'We design, manufacture and deliver reliable hardware and technology solutions for public safety, government, transportation, education and enterprise customers.' },
 ]
 
 // Footer contact line. Empty values are not shown: fill in the phone numbers, address and LinkedIn URL.
@@ -434,7 +408,7 @@ export const footer = [
     links: [
       { label: 'About Us', to: '/#why' },
       { label: 'Industries', to: '/#industries' },
-      { label: 'Case Studies', to: '/#proof' },
+      { label: 'Case Studies' }, // no page yet (the Proven in the Field section was removed)
       { label: 'Partners & Deal Registration' },
       { label: 'Contact Us', to: '#quote' },
     ],

@@ -5,8 +5,8 @@ import { scrollToHash, setScrollLocked } from '../lib/scroll'
 
 export function Logo() {
   return (
-    <Link to="/" className="logo" aria-label="tickIoT home">
-      <img src="/logo.png" alt="tickIoT" className="logo__img" />
+    <Link to="/" className="logo" aria-label="tickiot home">
+      <img src="/logo.png" alt="tickiot" className="logo__img" />
     </Link>
   )
 }

@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { scrollToHash } from '../lib/scroll'
 import Hero from '../components/Hero'
 import CategoryCarousel from '../components/CategoryCarousel'
-import { TrustedBy, Steps, Services, Industries, Why, Proof, Partners, CTA } from '../components/Sections'
+import { TrustedBy, Services, Industries, Why, Partners, CTA } from '../components/Sections'
 
 export default function Home() {
   const location = useLocation()
@@ -14,14 +14,12 @@ export default function Home() {
     <>
       <Hero />
       <TrustedBy />
-      <Steps />
       <CategoryCarousel />
       <Services />
       <Industries />
       <Why />
-      <Proof />
       <Partners />
-      <CTA />
+      <CTA split />
     </>
   )
 }

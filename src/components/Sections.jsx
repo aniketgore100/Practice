@@ -1,11 +1,11 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { steps, services, industries, whyItems, proofStats, projects, footer, contact, customerLogos, partnerLogos } from '../data/content'
-import { Logo } from './Header'
+import { solutionsIntro, solutionStages, industries, whyIntro, whyItems, footer, contact, customerLogos, partnerLogos } from '../data/content'
 
 const YEAR = new Date().getFullYear()
 
-const Arrow = () => (
-  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+const Arrow = ({ size = 14 }) => (
+  <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
 )
 
 const Icon = ({ d, size = 26 }) => (
@@ -14,31 +14,41 @@ const Icon = ({ d, size = 26 }) => (
 
 // Infinite right-to-left logo strip. The rail holds two identical halves and slides by one half per loop.
 // `repeat` copies the set inside each half so a short list still fills the width; copies are hidden from screen readers.
-function LogoStrip({ title, logos, repeat = 1, duration, className = '' }) {
+// Heading and track both sit in the page container, so the strip starts and ends at the content edges.
+function LogoStrip({ title, subtitle, logos, repeat = 1, duration, className = '' }) {
   const half = Array.from({ length: repeat }, () => logos).flat()
   return (
     <section className={`trusted ${className}`} aria-label={title}>
       <div className="container">
+      <div className="trusted__intro">
         <h2 className="trusted__head">{title}</h2>
-        <div className="trusted__track">
-          <ul className="trusted__rail" style={duration ? { animationDuration: duration } : undefined}>
-            {[...half, ...half].map((c, n) => {
-              const copy = n >= logos.length
-              return (
-                <li key={`${c.name}-${n}`} aria-hidden={copy || undefined}>
-                  <img src={c.img} alt={copy ? '' : c.name} loading="lazy" style={c.h ? { '--h': `${c.h}px` } : undefined} />
-                </li>
-              )
-            })}
-          </ul>
-        </div>
+        {subtitle && <p className="trusted__sub">{subtitle}</p>}
+      </div>
+      <div className="trusted__track">
+        <ul className="trusted__rail" style={duration ? { animationDuration: duration } : undefined}>
+          {[...half, ...half].map((c, n) => {
+            const copy = n >= logos.length
+            return (
+              <li key={`${c.name}-${n}`} aria-hidden={copy || undefined}>
+                <img src={c.img} alt={copy ? '' : c.name} loading="lazy" style={c.h ? { '--h': `${c.h}px` } : undefined} />
+              </li>
+            )
+          })}
+        </ul>
+      </div>
       </div>
     </section>
   )
 }
 
 export function TrustedBy() {
-  return <LogoStrip title="Brought internet to" logos={customerLogos} />
+  return (
+    <LogoStrip
+      title="Trusted Where Reliability Matters The Most"
+      subtitle="Serving leading cities, police and fire departments, public transportation agencies, schools and government organizations"
+      logos={customerLogos}
+    />
+  )
 }
 
 // Seven logos: repeated twice per half so the strip stays full; a shorter loop keeps the same speed as the customer strip.
@@ -46,57 +56,98 @@ export function Partners() {
   return <LogoStrip title="Our Technology Partners" logos={partnerLogos} repeat={2} duration="34s" className="trusted--partners" />
 }
 
-export function Steps() {
-  return (
-    <section className="steps">
-      <div className="container">
-        <h2>One Partner. Complete Technology Solutions.</h2>
-        <ul className="steps__grid">
-          {steps.map((s) => (
-            <li key={s.title}>
-              <span className="steps__icon">
-                {s.img ? <span className="steps__mask" style={{ '--icon': `url("${s.img}")` }} aria-hidden="true" /> : <Icon d={s.icon} />}
-              </span>
-              <b>{s.title}</b>
-            </li>
-          ))}
-        </ul>
-        <p>From initial concept through deployment and ongoing operations.</p>
-      </div>
-    </section>
-  )
+// Lifecycle stages as hexagons on a circle, clockwise from the top. Positions (--x/--y) are percentages of
+// the circle's box (radius 37.5%), so the ring scales with the section; small screens switch to a 2-column grid.
+const RADIUS = 37.5
+const stagePosition = (i, n) => {
+  const a = (-90 + (360 / n) * i) * (Math.PI / 180)
+  return { '--x': `${(50 + RADIUS * Math.cos(a)).toFixed(3)}%`, '--y': `${(50 + RADIUS * Math.sin(a)).toFixed(3)}%` }
 }
 
+// The stages auto-rotate clockwise while the ring is on screen: each one highlights in turn and shows its
+// one-liner in the ring's centre. Hovering or focusing a hexagon pauses on it; leaving resumes from there.
+// No rotation for reduced-motion users or on phones (2-column grid, no centre; each hexagon shows its own line).
+const STAGE_MS = 2600
 export function Services() {
+  const [active, setActive] = useState(null)
+  const [paused, setPaused] = useState(false)
+  const [inView, setInView] = useState(false)
+  const ringRef = useRef(null)
+  const stage = active === null ? null : solutionStages[active]
+
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.35 })
+    io.observe(ringRef.current)
+    return () => io.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (paused || !inView) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 600px)').matches) return
+    const t = setTimeout(() => setActive((a) => (a === null ? 0 : (a + 1) % solutionStages.length)), active === null ? 700 : STAGE_MS)
+    return () => clearTimeout(t)
+  }, [active, paused, inView])
+
+  const hold = (i) => { setPaused(true); setActive(i) }
   return (
     <section className="section svc" id="services">
-      <div className="container">
-        <div className="section__head">
+      <div className="container svc__layout">
+        <div className="svc__text">
           <p className="eyebrow">Complete Technology Solutions &amp; Services</p>
-          <h2>One Partner. End-to-End Technology Solutions.</h2>
-          <p>From concept to deployment and beyond, tickIoT delivers integrated technology solutions that simplify connectivity, improve operational efficiency, and support mission-critical infrastructure. We combine hardware engineering, wireless communications, systems integration, field deployment, and managed services to provide reliable, scalable solutions.</p>
+          <h2>One Partner<span className="svc__subhead">End-to-End Technology Solutions</span></h2>
+          <p>From concept to deployment and beyond, tickiot delivers integrated technology solutions that simplify connectivity, improve operational efficiency, and support mission-critical infrastructure. We combine hardware engineering, wireless communications, systems integration, field deployment, and managed services to provide reliable, scalable solutions.</p>
         </div>
-        <div className="svc__grid">
-          {services.map((s) => (
-            <a key={s.title} href="#" className="svc__card">
-              <div className="svc__media">
-                {s.img ? <img src={s.img} alt="" loading="lazy" /> : <Icon d={s.icon} size={64} />}
-              </div>
-              <div className="svc__body">
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-                <span className="link">{s.link} <Arrow /></span>
-              </div>
-            </a>
-          ))}
+        <div
+          ref={ringRef}
+          className="svc__cycle"
+          onMouseLeave={() => setPaused(false)}
+          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false) }}
+        >
+          <div className="svc__center" aria-live="polite">
+            {stage ? (
+              <p key={stage.name}><b>{stage.name}</b>{stage.text}</p>
+            ) : (
+              <p key="intro" className="svc__intro">{solutionsIntro}</p>
+            )}
+          </div>
+          <ol className="svc__ring" aria-label="Solution lifecycle">
+            {solutionStages.map((s, i) => (
+              <li
+                key={s.name}
+                className={`svc__hex ${i === active ? 'is-active' : ''}`}
+                style={stagePosition(i, solutionStages.length)}
+                tabIndex={0}
+                onMouseEnter={() => hold(i)}
+                onFocus={() => hold(i)}
+              >
+                <span><b>{s.name}</b><small>{s.text}</small></span>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>
   )
 }
 
-// Solutions by Industry: 3 x 2 photo cards. Cards without a photo yet show the industry icon.
+// Solutions by Industry: edge-to-edge sliding panels with clear images. At rest all panels are equal and show
+// only their image. Hovering (or focusing) a panel opens it: it widens and its centred title and description
+// scale in; leaving the section returns to rest. Tap and the arrow keys (plus Home/End) work for touch and
+// keyboard. Stacks vertically on tablet and mobile.
 export function Industries() {
+  const [active, setActive] = useState(null)
+  const tabs = useRef([])
+  const count = industries.length
+
+  const onKeyDown = (e, n) => {
+    const keys = { ArrowRight: n + 1, ArrowDown: n + 1, ArrowLeft: n - 1, ArrowUp: n - 1, Home: 0, End: count - 1 }
+    if (!(e.key in keys)) return
+    e.preventDefault()
+    const next = (keys[e.key] + count) % count
+    setActive(next)
+    tabs.current[next]?.focus()
+  }
+
   return (
     <section className="section" id="industries">
       <div className="container">
@@ -104,33 +155,51 @@ export function Industries() {
           <h2>Solutions by Industry</h2>
           <p>Connectivity built for the places your operations run.</p>
         </div>
-        <div className="ind__grid">
-          {industries.map((c) => (
-            <Link key={c.key} to={c.to} className="ind__card">
-              <div className="ind__media">
-                {c.img ? <img src={c.img} alt="" loading="lazy" /> : <Icon d={c.icon} size={56} />}
-              </div>
-              <div className="ind__body">
-                <h3>{c.key}</h3>
-                <p>{c.text}</p>
-                <span className="link">{c.link} <Arrow /></span>
-              </div>
-            </Link>
-          ))}
+        <div
+          className="ipanels"
+          onMouseLeave={() => setActive(null)}
+          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setActive(null) }}
+        >
+          {industries.map((c, n) => {
+            const open = n === active
+            return (
+              <article key={c.key} className={`ipanel ${open ? 'is-open' : ''}`} onMouseEnter={() => setActive(n)}>
+                <img className="ipanel__img" src={c.img} alt="" loading="lazy" style={c.pos ? { objectPosition: c.pos } : undefined} />
+                <button
+                  ref={(el) => { tabs.current[n] = el }}
+                  id={`ind-tab-${n}`}
+                  className="ipanel__tab"
+                  aria-expanded={open}
+                  aria-controls={`ind-panel-${n}`}
+                  tabIndex={n === (active ?? 0) ? 0 : -1}
+                  onClick={() => setActive(n)}
+                  onFocus={() => setActive(n)}
+                  onKeyDown={(e) => onKeyDown(e, n)}
+                >
+                  <span className="ipanel__label"><Icon d={c.icon} size={20} />{c.key}</span>
+                </button>
+                <div className="ipanel__content" id={`ind-panel-${n}`} role="region" aria-labelledby={`ind-tab-${n}`} inert={!open}>
+                  <h3>{c.key}</h3>
+                  <p>{c.text}</p>
+                  <Link to={c.to} className="ipanel__link">{c.link} <Arrow /></Link>
+                </div>
+              </article>
+            )
+          })}
         </div>
       </div>
     </section>
   )
 }
 
-// Why tickIoT: plain 3 x 2 icon grid (no cards) so it reads differently from the card sections around it.
+// Why tickiot: plain 3 x 2 icon grid (no cards) so it reads differently from the card sections around it.
 export function Why() {
   return (
     <section className="section why" id="why">
       <div className="container">
         <div className="section__head">
-          <h2>Why tickIoT</h2>
-          <p>20+ years of wireless expertise, from first design to ongoing support.</p>
+          <h2>Why tickiot</h2>
+          <p>{whyIntro}</p>
         </div>
         <ul className="why__grid">
           {whyItems.map((w) => (
@@ -146,52 +215,24 @@ export function Why() {
   )
 }
 
-// Proven in the Field: verified stats, then featured deployments with links to the products used.
-export function Proof() {
-  const stats = proofStats.filter((s) => s.value)
-  return (
-    <section className="section proof" id="proof">
-      <div className="container">
-        <div className="section__head">
-          <h2>Proven in the Field</h2>
-          <p>tickIoT technology at work in transit, public safety, smart city and education.</p>
-        </div>
-        {stats.length > 0 && (
-          <dl className="proof__stats">
-            {stats.map((s) => (
-              <div key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></div>
-            ))}
-          </dl>
-        )}
-        <div className="proj__grid">
-          {projects.map((p) => (
-            <article key={p.title} className="proj__card">
-              <div className="proj__media">
-                {p.img ? <img src={p.img} alt="" loading="lazy" /> : <Icon d={p.icon} size={44} />}
-              </div>
-              <div className="proj__body">
-                <p className="proj__tag">{p.tag}</p>
-                <h3>{p.title}</h3>
-                <p>{p.text}</p>
-                <p className="proj__products">
-                  <span>Products used</span>
-                  {p.products.map((x) => <Link key={x.label} to={x.to}>{x.label}</Link>)}
-                </p>
-                {p.caseStudy && <a href={p.caseStudy} className="link">Read the case study <Arrow /></a>}
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
+const CTA_TEXT = 'Whether you need a single device, a customized hardware platform, or a fully managed deployment, tickiot can help.'
 
-export function CTA() {
+// Closing call to action. `split`: headline on the left, button on the right (home page).
+export function CTA({ split = false }) {
+  if (split) {
+    return (
+      <section className="cta cta--split" id="quote">
+        <div className="container cta__split">
+          <h2>{CTA_TEXT}</h2>
+          <a href="#" className="btn btn--primary btn--lg">Talk to an Expert <Arrow size={18} /></a>
+        </div>
+      </section>
+    )
+  }
   return (
     <section className="cta" id="quote">
       <div className="container cta__inner">
-        <h2>Whether you need a single device, a customized hardware platform, or a fully managed deployment, tickIoT can help.</h2>
+        <h2>{CTA_TEXT}</h2>
         <div className="hero__actions hero__actions--center">
           <a href="#" className="btn btn--primary btn--lg">Talk to an Expert</a>
         </div>
@@ -225,16 +266,6 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="container">
-        <div className="footer__top">
-          <div className="footer__brand">
-            <Logo />
-            <p>Connected Hardware. Integrated Solutions. Built for Deployment.</p>
-          </div>
-          <div className="footer__ctas">
-            <a href="#quote" className="btn btn--primary">Talk to an Expert</a>
-          </div>
-        </div>
-
         <nav className="footer__grid" aria-label="Footer">
           {footer.map((c) => (
             <div key={c.title}>
@@ -255,7 +286,7 @@ export function Footer() {
         )}
 
         <div className="footer__bar">
-          <span>© {YEAR} tickIoT Inc. All rights reserved. <a href="#">Privacy Policy</a> · <a href="#">Terms &amp; Conditions</a></span>
+          <span>© {YEAR} tickiot Inc. All rights reserved. <a href="#">Privacy Policy</a> · <a href="#">Terms &amp; Conditions</a></span>
           {contact.linkedin && <a href={contact.linkedin} className="footer__social" {...external}>LinkedIn</a>}
         </div>
       </div>
