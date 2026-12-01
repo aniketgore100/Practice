@@ -130,39 +130,86 @@ function ProductDetails({ p, onClose }) {
   )
 }
 
-// Sticky category sidebar: jumps to a category and highlights the one being scrolled through.
-// On narrow screens it becomes a sticky horizontal strip that keeps the current item in view.
-function CategoryNav({ current, onJump }) {
-  const listRef = useRef(null)
+const SearchIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+)
+const FilterIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M4 5h16l-6 7.5V19l-4 1.5v-8z" /></svg>
+)
+const Chevron = ({ up }) => (
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d={up ? 'M3 10l5-5 5 5' : 'M3 6l5 5 5-5'} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+)
 
-  useEffect(() => {
-    const list = listRef.current
-    const link = list?.querySelector('.is-active')
-    if (!link || list.scrollWidth <= list.clientWidth) return
-    list.scrollTo({ left: link.offsetLeft - 16, behavior: reduceMotion() ? 'auto' : 'smooth' })
-  }, [current])
+// Does a product match the search text (name, tagline, summary or features)?
+const matches = (p, q) => !q || [p.name, p.tagline, p.summary, ...(p.features || [])].join(' ').toLowerCase().includes(q)
+
+// Filter sidebar: search box + collapsible "Product type" group. Each row has a checkbox (filter) and the category
+// name (jumps to it; highlighted while scrolling through it). On narrow screens it folds behind a "Filters" button.
+function FilterPanel({ query, setQuery, selected, toggleCat, clear, counts, current, onJump }) {
+  const [open, setOpen] = useState(false)       // mobile: panel shown
+  const [groupOpen, setGroupOpen] = useState(true)
+  const active = selected.size + (query ? 1 : 0)
 
   return (
-    <aside className="pnav">
-      <nav aria-label="Product categories">
-        <p className="pnav__title">Categories</p>
-        <ul ref={listRef}>
-          {productCategories.map((c) => (
-            <li key={c.slug}>
-              <a
-                href={`#${c.slug}`}
-                className={current === c.slug ? 'is-active' : ''}
-                aria-current={current === c.slug ? 'location' : undefined}
-                onClick={(e) => { e.preventDefault(); onJump(c.slug) }}
-              >
-                <span>{c.label}</span>
-                <span className="pnav__count">{products.filter((p) => p.category === c.slug).length}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+    <aside className="pfilter">
+      <button className="pfilter__toggle" aria-expanded={open} aria-controls="pfilter-body" onClick={() => setOpen(!open)}>
+        <FilterIcon /> Filters{active > 0 && <span className="pfilter__badge">{active}</span>}
+        <Chevron up={open} />
+      </button>
+
+      <div id="pfilter-body" className={`pfilter__body ${open ? 'is-open' : ''}`}>
+        <label className="pfilter__search">
+          <span className="sr-only">Search products</span>
+          <input type="search" placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <SearchIcon />
+        </label>
+
+        <div className="pfilter__group">
+          <button className="pfilter__group-head" aria-expanded={groupOpen} onClick={() => setGroupOpen(!groupOpen)}>
+            Product type <Chevron up={groupOpen} />
+          </button>
+          {groupOpen && (
+            <ul>
+              {productCategories.map((c) => (
+                <li key={c.slug} className={current === c.slug ? 'is-current' : ''}>
+                  <input
+                    type="checkbox"
+                    id={`f-${c.slug}`}
+                    checked={selected.has(c.slug)}
+                    onChange={() => toggleCat(c.slug)}
+                    aria-label={`Show only ${c.label}`}
+                  />
+                  <a href={`#${c.slug}`} onClick={(e) => { e.preventDefault(); onJump(c.slug) }} aria-current={current === c.slug ? 'location' : undefined}>
+                    {c.label}
+                  </a>
+                  <span className="pfilter__count">{counts[c.slug]}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {active > 0 && <button className="pfilter__clear" onClick={clear}>Clear filters</button>}
+      </div>
     </aside>
+  )
+}
+
+// Introduction under the page title: what the range covers, and a way to ask for something not listed.
+function ProductsIntro() {
+  return (
+    <div className="pintro">
+      <p>
+        tickiot offers a complete range of connected hardware and software, from 5G routers and cellular voice to
+        public-safety call boxes, antennas and solar power, built to make connectivity reliable, secure and quick to
+        deploy. Our products help you build dependable networks for public safety, government, transportation,
+        education and enterprise, and PhoneMDM lets you manage every deployed device from one cloud dashboard.
+      </p>
+      <p>
+        If you can&rsquo;t find the product you need, or you&rsquo;re looking for something special,{' '}
+        <a href="#quote">talk to an expert</a>. We also design and manufacture custom hardware.
+      </p>
+    </div>
   )
 }
 
@@ -170,30 +217,63 @@ export default function ProductsPage() {
   const location = useLocation()
   const [current, setCurrent] = useState(productCategories[0].slug)
   const [openId, setOpenId] = useState(null)
+  const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState(() => new Set())
+  const [pendingHash, setPendingHash] = useState(null)
   const revealPanel = useRef(false)
 
-  const jump = (slug) => scrollToHash(`#${slug}`)
+  const q = query.trim().toLowerCase()
+  const shown = (c) => selected.size === 0 || selected.has(c.slug)
+  const sections = productCategories
+    .filter(shown)
+    .map((c) => ({ ...c, items: products.filter((p) => p.category === c.slug && matches(p, q)) }))
+    .filter((c) => c.items.length > 0)
+  const counts = Object.fromEntries(productCategories.map((c) => [c.slug, products.filter((p) => p.category === c.slug && matches(p, q)).length]))
+  const sectionKey = sections.map((c) => c.slug).join(',')
+
+  const toggleCat = (slug) => setSelected((cur) => {
+    const next = new Set(cur)
+    if (next.has(slug)) next.delete(slug)
+    else next.add(slug)
+    return next
+  })
+  const clear = () => { setQuery(''); setSelected(new Set()) }
+  const jump = (slug) => {
+    if (sections.some((c) => c.slug === slug)) scrollToHash(`#${slug}`)
+    else { clear(); setPendingHash(`#${slug}`) }
+  }
 
   // Scrollspy: the category whose section crosses a band near the top of the viewport is "current".
+  // Re-attached whenever filtering changes which sections are on the page.
   useEffect(() => {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.isIntersecting) setCurrent(e.target.id) })
     }, { rootMargin: '-128px 0px -55% 0px' })
-    productCategories.forEach((c) => {
-      const el = document.getElementById(c.slug)
+    sectionKey.split(',').forEach((slug) => {
+      const el = slug && document.getElementById(slug)
       if (el) io.observe(el)
     })
     return () => io.disconnect()
-  }, [])
+  }, [sectionKey])
 
-  // Deep links (/products#rc500, footer and nav links): open the product's details, then scroll.
-  // Keyed on location.key so re-clicking the same link works.
+  // Scroll to a target once filters have been cleared and it is back on the page.
+  useEffect(() => {
+    if (!pendingHash) return
+    scrollToHash(pendingHash)
+    // oxlint-disable-next-line react/set-state-in-effect -- one-shot request consumed after the re-render it waited for
+    setPendingHash(null)
+  }, [pendingHash, sectionKey])
+
+  // Deep links (/products#rc500, footer and nav links): clear filters that would hide the target, open the
+  // product's details, then scroll. Keyed on location.key so re-clicking the same link works.
   useEffect(() => {
     const id = decodeURIComponent(location.hash.slice(1))
     if (!id) return
     // oxlint-disable-next-line react/set-state-in-effect -- syncing page state from the router's URL hash
     if (products.some((p) => p.id === id) && !productPages[id]) setOpenId(id)
-    scrollToHash(`#${id}`)
+    setQuery('')
+    setSelected(new Set())
+    setPendingHash(`#${id}`)
   }, [location.key, location.hash])
 
   const toggle = (id) => {
@@ -222,19 +302,23 @@ export default function ProductsPage() {
 
   return (
     <>
-      <h1 className="sr-only">Products</h1>
-
       <div className="container plist">
-        <CategoryNav current={current} onJump={jump} />
+        <FilterPanel
+          query={query} setQuery={setQuery} selected={selected} toggleCat={toggleCat} clear={clear}
+          counts={counts} current={current} onJump={jump}
+        />
         <div className="plist__main">
-          {productCategories.map((c) => (
+          <h1 className="plist__title">Products</h1>
+          <ProductsIntro />
+
+          {sections.map((c) => (
             <section key={c.slug} className="pcat" id={c.slug}>
               <div className="pcat__head">
                 <h2>{c.label}</h2>
                 <p>{c.blurb}</p>
               </div>
               <div className="ptile__grid">
-                {products.filter((p) => p.category === c.slug).flatMap((p) => {
+                {c.items.flatMap((p) => {
                   const open = openId === p.id
                   const tile = <ProductTile key={p.id} p={p} open={open} onToggle={() => toggle(p.id)} />
                   return open ? [tile, <ProductDetails key={`${p.id}-details`} p={p} onClose={close} />] : [tile]
@@ -242,6 +326,13 @@ export default function ProductsPage() {
               </div>
             </section>
           ))}
+
+          {sections.length === 0 && (
+            <div className="pempty">
+              <p>No products match your filters.</p>
+              <button className="btn btn--ghost" onClick={clear}>Clear filters</button>
+            </div>
+          )}
         </div>
       </div>
 
